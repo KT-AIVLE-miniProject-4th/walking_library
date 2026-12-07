@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+import { GOOGLE_LOGIN_URL, logout } from '../api/auth.js';
 import logoIcon from '../assets/책임 아이콘.png';
 import './Header.css';
 
@@ -7,7 +9,24 @@ function Header() {
   const { pathname } = useLocation();
   const headerRef = useRef(null);
   const [overHero, setOverHero] = useState(false);
-  
+  const { me, setMe, loading } = useAuth();
+  const navigate = useNavigate();
+
+  // 구글 로그인: 백엔드 주소로 페이지 이동 (fetch 아님)
+  const handleLogin = () => {
+    window.location.href = GOOGLE_LOGIN_URL;
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setMe(null);
+      navigate('/');
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   useEffect(() => {
     if (pathname !== '/') return;
 
@@ -53,6 +72,22 @@ function Header() {
           <NavLink to="/books/new" className="btn btn-primary">
             새 도서 등록
           </NavLink>
+          {/* 로그인 상태 확인 중에는 버튼을 숨겨 깜빡임 방지 */}
+          {!loading && !me && (
+            <button type="button" className="btn" onClick={handleLogin}>
+              구글 로그인
+            </button>
+          )}
+          {!loading && me && (
+            <>
+              <NavLink to="/mypage" className="header-link">
+                {me.username}님
+              </NavLink>
+              <button type="button" className="header-link header-logout" onClick={handleLogout}>
+                로그아웃
+              </button>
+            </>
+          )}
         </nav>
       </div>
     </header>

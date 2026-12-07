@@ -4,6 +4,7 @@ import SearchBar from '../components/SearchBar.jsx';
 import GenreFilter from '../components/GenreFilter.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import { normalizeForSearch } from '../utils/searchKorean.js';
+import { getPopularBooks } from '../api/books.js';
 import './BookListPage.css';
 
 
@@ -11,6 +12,14 @@ function BookListPage({ books, loading, error }) {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('');
   const location = useLocation();
+  const [popularBooks, setPopularBooks] = useState([]);
+
+  // 인기 도서: 좋아요 많은 순 상위 5권 (실패해도 목록은 그대로 보이도록 조용히 무시)
+  useEffect(() => {
+    getPopularBooks()
+      .then((data) => setPopularBooks(data.slice(0, 5)))
+      .catch(() => setPopularBooks([]));
+  }, [books]);
 
   useEffect(() => {
     if (!loading && location.hash === '#book-list') {
@@ -50,6 +59,17 @@ function BookListPage({ books, loading, error }) {
           도서 보기 ↓
         </a>
       </section>
+
+      {popularBooks.length > 0 && (
+        <section className="book-list popular-books">
+          <h2 className="page-title">인기 도서</h2>
+          <div className="book-grid">
+            {popularBooks.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="book-list" className="book-list">
         <div className="book-list-toolbar">

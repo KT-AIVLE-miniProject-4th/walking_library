@@ -1,0 +1,27 @@
+.like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.like-button span {
+  font-size: var(--text-lg);
+  color: var(--color-danger);
+}
+
+.like-button-on {
+  border-color: var(--color-danger);
+  font-weight: 600;
+}
+
+.like-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

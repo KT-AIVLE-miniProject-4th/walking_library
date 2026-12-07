@@ -6,6 +6,7 @@ import BookCreatePage from './pages/BookCreatePage.jsx';
 import BookDetailPage from './pages/BookDetailPage.jsx';
 import BookEditPage from './pages/BookEditPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import MyPage from './pages/MyPage.jsx';
 import { getBooks } from './api/books.js';
 
 // books state를 App에서 관리해 등록·수정·삭제 후 state 갱신
@@ -46,6 +47,7 @@ function App() {
         <Route path="/books/new" element={<BookCreatePage onBookCreated={handleBookCreated} />} />
         <Route path="/books/:id" element={<BookDetailPage onBookDeleted={handleBookDeleted} />} />
         <Route path="/books/:id/edit" element={<BookEditPage onBookUpdated={handleBookUpdated} />} />
+        <Route path="/mypage" element={<MyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

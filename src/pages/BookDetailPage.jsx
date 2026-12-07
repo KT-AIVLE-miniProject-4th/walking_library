@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getBook, deleteBook } from '../api/books.js';
 import { formatDate } from '../utils/formatDate.js';
+import LikeButton from '../components/LikeButton.jsx';
 import './BookDetailPage.css';
 
 function BookDetailPage({ onBookDeleted }) {
@@ -83,6 +84,7 @@ function BookDetailPage({ onBookDeleted }) {
         <p className="book-detail-content">{book.content}</p>
 
         <div className="book-detail-actions">
+          <LikeButton bookId={book.id} />
           <Link to={`/books/${book.id}/edit`} className="btn">
             수정
           </Link>
