@@ -1,0 +1,70 @@
+.mypage {
+  --grid-gap: var(--space-5); /* .book-grid 간격 (BookListPage.css와 같은 값) */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+}
+
+.mypage-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 480px;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.mypage-email {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mypage-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.mypage-field input,
+.mypage-field select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.mypage-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mypage-message {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mypage-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mypage-subtitle {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+/* .book-grid 모양은 BookListPage.css 것을 그대로 씀 */
+.mypage-withdraw {
+  align-self: flex-start;
+}

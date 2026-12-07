@@ -89,6 +89,16 @@
   font-weight: 600;
 }
 
+/* 로그아웃: 링크처럼 보이는 버튼 */
+.header-logout {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
 /* ===== 첫 화면 대표 사진 위에 있을 때: 투명 배경 + 흰 글자 ===== */
 .header-transparent {
   /* 위에서 아래로 옅어지는 어두운 그라데이션: 밝은 사진 위에서도 흰 글자가 읽히게 */
