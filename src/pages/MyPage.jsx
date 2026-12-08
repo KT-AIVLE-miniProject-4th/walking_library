@@ -330,7 +330,7 @@ function MyPage() {
           ))}
         </div>
 
-        <div id="mypage-tabpanel" role="tabpanel" aria-labelledby={`mypage-tab-${tab}`}>
+        <div id="mypage-tabpanel" className="mypage-tabpanel" role="tabpanel" aria-labelledby={`mypage-tab-${tab}`}>
           {tabBooks.length === 0 ? (
             // 빈 목록: 다음에 할 일로 바로 가는 버튼
             <div className="empty-state">

@@ -224,6 +224,7 @@
 .mypage-tabs {
   display: flex;
   gap: var(--space-2);
+  padding-inline: var(--space-4); /* 탭을 안쪽으로: 탭 글자가 프로필 카드 아바타와 같은 선에서 시작 */
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -251,6 +252,11 @@
 .mypage-tab.is-active {
   border-bottom-color: var(--color-primary);
   color: var(--color-primary);
+}
+
+/* 탭 아래 책 목록: 탭 글자·프로필 아바타와 같은 선에서 시작 */
+.mypage-tabpanel {
+  padding-inline: var(--space-6);
 }
 
 /* 탭 옆 책 개수 */
