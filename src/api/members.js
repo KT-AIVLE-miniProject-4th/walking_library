@@ -1,9 +1,9 @@
 import { API_URL } from './config.js';
+import { toError } from './error.js';
 
 async function send(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, { credentials: 'include', ...options });
-  if (res.status === 401) throw new Error('로그인이 필요해요.');
-  if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
+  if (!res.ok) throw await toError(res); // 401·404 등 서버 메시지 그대로 사용
   return res.status === 204 ? null : res.json();
 }
 

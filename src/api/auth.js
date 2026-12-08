@@ -1,4 +1,5 @@
 import { API_URL, BACKEND_URL } from './config.js';
+import { toError } from './error.js';
 
 // 구글 로그인 시작 주소: 이 주소로 "이동"하면 Spring Security가 구글 로그인 화면으로 보냄
 export const GOOGLE_LOGIN_URL = `${BACKEND_URL}/oauth2/authorization/google`;
@@ -7,7 +8,7 @@ export const GOOGLE_LOGIN_URL = `${BACKEND_URL}/oauth2/authorization/google`;
 export async function getMe() {
   const res = await fetch(`${API_URL}/members/me`, { credentials: 'include' });
   if (res.status === 401) return null;
-  if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
+  if (!res.ok) throw await toError(res);
   return res.json();
 }
 
