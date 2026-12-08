@@ -3,6 +3,9 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import BookForm from '../components/BookForm.jsx';
 import CoverGenerator from '../components/CoverGenerator.jsx';
 import { getBook, updateBook } from '../api/books.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import {canEditBook} from '../utils/canEditBook.js';
+import { GOOGLE_LOGIN_URL } from '../api/auth.js';
 import './BookCreatePage.css';
 import './BookEditPage.css';
 
@@ -16,6 +19,7 @@ function BookEditPage({ onBookUpdated }) {
   const [serverError, setServerError] = useState(null);
   const [coverImageUrl, setCoverImageUrl] = useState('');
   const [coverDraft, setCoverDraft] = useState(null);
+  const { me, loading: authLoading } = useAuth();
 
   useEffect(() => {
     setLoading(true);
@@ -35,6 +39,7 @@ function BookEditPage({ onBookUpdated }) {
   };
 
   const handleSubmit = async (formData) => {
+    if(authLoading || !me || !canEditBook(me, book)) return;
     const patch = {};
     if (formData.title !== book.title) patch.title = formData.title;
     if (formData.author !== book.author) patch.author = formData.author;
@@ -61,6 +66,22 @@ function BookEditPage({ onBookUpdated }) {
     }
   };
 
+  if(authLoading) {
+    return <p className="empty-state">불러오는 중...</p>;
+  }
+  
+  if(!me) {
+    return(
+      <div className = "empty-state">
+        <p>로그인 후 도서를 수정할 수 있습니다.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.href = GOOGLE_LOGIN_URL}
+          >
+            구글 로그인
+          </button>
+      </div>
+    );
+  }
+
   if (loading) return <p className="empty-state">불러오는 중...</p>;
 
   if (error) {
@@ -81,6 +102,17 @@ function BookEditPage({ onBookUpdated }) {
     );
   }
 
+  if(!canEditBook(me, book)) {
+    return (
+      <div className="empty-state">
+        <p>본인이 등록한 도서만 수정,삭제할 수 있습니다.</p>
+        <Link to={`/books/${book.id}`} className="btn">
+        도서 상세로 돌아가기
+        </Link>
+      </div>
+    );
+  }
+  
   return (
     <section className="book-create book-edit">
       <div className="book-create-heading">

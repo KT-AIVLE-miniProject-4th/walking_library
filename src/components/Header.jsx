@@ -69,9 +69,11 @@ function Header() {
           <Link to={{ pathname: '/', hash: '#book-list' }} className="header-link">
             도서 목록
           </Link>
-          <NavLink to="/books/new" className="btn btn-primary">
-            새 도서 등록
-          </NavLink>
+          {!loading && me && (
+            <NavLink to="/books/new" className="btn btn-primary">
+              새 도서 등록
+            </NavLink>
+          )}
           {/* 로그인 상태 확인 중에는 버튼을 숨겨 깜빡임 방지 */}
           {!loading && !me && (
             <button type="button" className="btn" onClick={handleLogin}>

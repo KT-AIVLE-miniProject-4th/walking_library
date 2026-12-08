@@ -4,11 +4,14 @@ import BookForm from '../components/BookForm.jsx';
 import CoverGenerator from '../components/CoverGenerator.jsx';
 import { createBook } from '../api/books.js';
 import './BookCreatePage.css';
+import { useAuth } from '../context/AuthContext.jsx';
+import { GOOGLE_LOGIN_URL } from '../api/auth.js';
 
 // 신규 도서 등록: POST /books
 // onBookCreated: 등록 완료 후 App의 books state에 새 항목을 추가하는 콜백
 function BookCreatePage({ onBookCreated }) {
   const navigate = useNavigate();
+  const { me, loading } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState(null);
   const [coverImageUrl, setCoverImageUrl] = useState('');
@@ -21,6 +24,7 @@ function BookCreatePage({ onBookCreated }) {
   };
 
   const handleSubmit = async (formData) => {
+    if(loading || !me) return;
     setSubmitting(true);
     setServerError(null);
     try {
@@ -38,6 +42,22 @@ function BookCreatePage({ onBookCreated }) {
       setSubmitting(false);
     }
   };
+
+  if(loading) {
+    return <p className="empty-state">불러오는 중...</p>;
+  }
+
+  if(!me) {
+    return (
+      <div className="empty-state">
+        <p>로그인 후 도서를 등록할 수 있습니다.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.href = GOOGLE_LOGIN_URL}>
+          구글 로그인
+        </button>
+      </div>
+    );
+  }
+
 
   return (
     <section className="book-create">
