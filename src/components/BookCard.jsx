@@ -1,10 +1,12 @@
 
 import { Link } from 'react-router-dom';
 import { formatDate } from '../utils/formatDate.js';
+import HeartIcon from './HeartIcon.jsx';
 import './BookCard.css';
 
 // 도서 목록 카드: 기본은 AI 표지, hover/focus 시 간단한 도서 정보 표시
-function BookCard({ book }) {
+// likeCount: 좋아요 수 (아직 못 불러왔으면 undefined → 표시 안 함)
+function BookCard({ book, likeCount }) {
   const summary = (book.content || '').trim();
 
   return (
@@ -59,9 +61,18 @@ function BookCard({ book }) {
           <span className="book-card-genre">{book.genre}</span>
         </div>
 
-        <p className="book-card-meta">
-          {book.author} · {formatDate(book.createdAt)} 등록
-        </p>
+        {/* 등록 날짜 오른쪽(장르 바로 밑)에 좋아요 수 */}
+        <div className="book-card-row">
+          <p className="book-card-meta">
+            {book.author} · {formatDate(book.createdAt)} 등록
+          </p>
+          {likeCount !== undefined && (
+            <span className="book-card-likes" aria-label={`좋아요 ${likeCount}개`}>
+              <HeartIcon className="book-card-likes-icon" />
+              {likeCount}
+            </span>
+          )}
+        </div>
       </div>
     </Link>
   );

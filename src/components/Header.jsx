@@ -55,7 +55,8 @@ function Header() {
           </span>
         </Link>
         <nav className="header-nav">
-          <Link to={{ pathname: '/', hash: '#book-list' }} className="header-link">
+          {/* data-text: hover 시 굵어져도 폭이 안 바뀌게 쓰는 값 (Header.css .header-link::after) */}
+          <Link to={{ pathname: '/', hash: '#book-list' }} className="header-link" data-text="도서 목록">
             도서 목록
           </Link>
           {!loading && me && (
@@ -65,13 +66,13 @@ function Header() {
           )}
           {/* 로그인 상태 확인 중에는 버튼을 숨겨 깜빡임 방지 */}
           {!loading && !me && (
-            <button type="button" className="btn" onClick={handleLogin}>
+            <button type="button" className="btn btn-primary" onClick={handleLogin}>
               구글 로그인
             </button>
           )}
           {/* 로그아웃 버튼은 마이페이지 하단으로 옮김 */}
           {!loading && me && (
-            <NavLink to="/mypage" className="header-link">
+            <NavLink to="/mypage" className="header-link" data-text={`${me.username} 님`}>
               {me.username} 님
             </NavLink>
           )}
