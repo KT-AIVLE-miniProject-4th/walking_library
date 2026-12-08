@@ -15,7 +15,7 @@ const GENDERS = [
   { value: 'NONE', label: '밝히지 않음' },
 ];
 
-// 탭 목록: 내가 쓴 책 / 좋아요한 책 (빈 목록일 때 문구와 이동 버튼 포함)
+// 탭 목록 : 내가 쓴 책 / 좋아요한 책 (빈 목록일 때 문구와 이동 버튼 포함)
 const TABS = [
   {
     key: 'books',
@@ -29,7 +29,7 @@ const TABS = [
     label: '좋아요한 책',
     emptyText: '아직 좋아요한 책이 없어요.',
     emptyButton: '책 구경하러 가기',
-    emptyLink: '/',
+    emptyLink: '/#book-list',
   },
 ];
 
