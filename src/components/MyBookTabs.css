@@ -1,0 +1,54 @@
+/* ===== 내가 쓴 책 / 좋아요한 책 탭 ===== */
+/* .book-grid 모양은 BookListPage.css 것을 그대로 씀 */
+.my-book-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.my-book-tabs-list {
+  display: flex;
+  gap: var(--space-2);
+  padding-inline: var(--space-4); /* 탭을 안쪽으로: 탭 글자가 프로필 카드 아바타와 같은 선에서 시작 */
+  border-bottom: 1px solid var(--color-border);
+}
+
+.my-book-tabs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: -1px; /* 선택된 탭 밑줄이 구분선 위에 겹치도록 */
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.my-book-tabs-tab:hover {
+  color: var(--color-text);
+}
+
+/* 선택된 탭: 초록 글자 + 초록 밑줄 */
+.my-book-tabs-tab.is-active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* 탭 아래 책 목록: 탭 글자·프로필 아바타와 같은 선에서 시작 */
+.my-book-tabs-panel {
+  padding-inline: var(--space-6);
+}
+
+/* 탭 옆 책 개수 */
+.my-book-tabs-count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+}

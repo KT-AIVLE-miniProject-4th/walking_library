@@ -6,46 +6,36 @@
   padding-block: var(--space-6);
 }
 
-.mypage-form {
+/* 버튼 줄·확인 띠: 탈퇴 확인과 EditProfileModal에서 같이 씀 */
+.mypage-actions {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: 480px;
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  flex-wrap: wrap; /* 좁은 화면에서 버튼이 다음 줄로 */
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* 저장 확인 단계: 연한 베이지 띠 안에 질문 + 버튼 */
+.mypage-confirm {
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
+  background: var(--color-primary-soft);
 }
 
-.mypage-email {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.mypage-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.mypage-confirm-text {
+  margin-right: auto; /* 질문은 왼쪽, 버튼은 오른쪽 */
+  color: var(--color-primary);
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.mypage-field input,
-.mypage-field select {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 400;
+/* 회원 탈퇴 확인: 배경 없이 빨간 테두리 + 빨간 글자 */
+.mypage-confirm-danger {
+  border: 1px solid var(--color-danger);
+  background: none;
 }
 
-.mypage-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.mypage-confirm-danger .mypage-confirm-text {
+  color: var(--color-danger);
 }
 
 .mypage-message {
@@ -53,18 +43,11 @@
   font-size: var(--text-sm);
 }
 
-.mypage-section {
+/* 하단 회원 탈퇴 버튼: 오른쪽 정렬 */
+.mypage-account-actions {
+  align-items: center;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.mypage-subtitle {
-  margin: 0;
-  font-size: var(--text-xl);
-}
-
-/* .book-grid 모양은 BookListPage.css 것을 그대로 씀 */
-.mypage-withdraw {
-  align-self: flex-start;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
 }
