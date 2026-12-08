@@ -3,11 +3,17 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getBook, deleteBook } from '../api/books.js';
 import { formatDate } from '../utils/formatDate.js';
 import LikeButton from '../components/LikeButton.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { canEditBook } from '../utils/canEditBook.js';
 import './BookDetailPage.css';
 
 function BookDetailPage({ onBookDeleted }) {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  // 추가: 로그인 정보
+  const { me, loading: authLoading } = useAuth();
+
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -22,9 +28,17 @@ function BookDetailPage({ onBookDeleted }) {
       .finally(() => setLoading(false));
   }, [id]);
 
+  // 추가: 수정 및 삭제 권한 확인
+  const editable = !authLoading && canEditBook(me, book);
+
   const handleDelete = async () => {
+    // 추가: 삭제 권한 확인
+    if (!editable) return;
+
     if (!window.confirm(`"${book.title}"을(를) 삭제할까요?`)) return;
+
     setDeleting(true);
+
     try {
       await deleteBook(book.id);
       onBookDeleted(book.id);
@@ -75,23 +89,36 @@ function BookDetailPage({ onBookDeleted }) {
         <span className="badge">{book.genre}</span>
         <h1 className="book-detail-title">{book.title}</h1>
         <p className="book-detail-author">{book.author}</p>
+
         <dl className="book-detail-dates">
           <dt>작성일</dt>
           <dd>{formatDate(book.createdAt)}</dd>
           <dt>수정일</dt>
           <dd>{formatDate(book.updatedAt)}</dd>
         </dl>
+
         <p className="book-detail-content">{book.content}</p>
 
-        <div className="book-detail-actions">
-          <LikeButton bookId={book.id} />
-          <Link to={`/books/${book.id}/edit`} className="btn">
-            수정
-          </Link>
-          <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
-            {deleting ? '삭제 중...' : '삭제'}
-          </button>
-        </div>
+      <div className="book-detail-actions">
+        <LikeButton bookId={book.id} />
+
+        {editable && (
+          <>
+            <Link to={`/books/${book.id}/edit`} className="btn">
+              수정
+            </Link>
+
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? '삭제 중...' : '삭제'}
+            </button>
+          </>
+        )}
+      </div>
 
         <Link to="/#book-list" className="book-detail-back">
           ← 목록으로
