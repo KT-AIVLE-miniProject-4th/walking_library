@@ -1,9 +1,10 @@
 import { API_URL } from './config.js';
+import { toError } from './error.js';
 
 // credentials: 'include' → 로그인 세션 쿠키(JSESSIONID)를 백엔드로 같이 보냄
 async function request(path) {
   const res = await fetch(`${API_URL}${path}`, { credentials: 'include' });
-  if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
+  if (!res.ok) throw await toError(res); // 서버 메시지 사용
   return res.json();
 }
 
@@ -14,7 +15,7 @@ async function requestWithBody(path, method, body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
+  if (!res.ok) throw await toError(res); 
   return res.json();
 }
 
@@ -36,5 +37,5 @@ export const updateBook = (id, patch) => requestWithBody(`/books/${id}`, 'PATCH'
 // DELETE /books/:id — 204, 본문 없음 → 상태 코드만 확인
 export const deleteBook = async (id) => {
   const res = await fetch(`${API_URL}/books/${id}`, { method: 'DELETE', credentials: 'include' });
-  if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
+  if (!res.ok) throw await toError(res); // 서버 메시지 사용
 };
