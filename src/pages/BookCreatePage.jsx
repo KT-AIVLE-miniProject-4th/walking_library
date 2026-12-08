@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import BookForm from '../components/BookForm.jsx';
 import CoverGenerator from '../components/CoverGenerator.jsx';
 import { createBook } from '../api/books.js';
+import { GOOGLE_LOGIN_URL } from '../api/auth.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import './BookCreatePage.css';
 
 // 신규 도서 등록: POST /books
@@ -13,6 +15,7 @@ function BookCreatePage({ onBookCreated }) {
   const [serverError, setServerError] = useState(null);
   const [coverImageUrl, setCoverImageUrl] = useState('');
   const [coverDraft, setCoverDraft] = useState(null);
+  const { me, loading } = useAuth();
 
   // [이 표지 사용]: 아직 등록 전이라 서버에 저장하지 않고 보관만 → 등록할 때 함께 POST
   const handleUseCover = async (imageUrl) => {
@@ -38,6 +41,19 @@ function BookCreatePage({ onBookCreated }) {
       setSubmitting(false);
     }
   };
+
+  // 로그인 안 했으면 등록 화면 대신 안내 (주소창에 /books/new 를 직접 쳐서 들어온 경우)
+  if (loading) return <p className="empty-state">불러오는 중...</p>;
+  if (!me) {
+    return (
+      <div className="empty-state">
+        <p>로그인한 회원만 도서를 등록할 수 있어요.</p>
+        <button type="button" className="btn" onClick={() => (window.location.href = GOOGLE_LOGIN_URL)}>
+          구글 로그인
+        </button>
+      </div>
+    );
+  }
 
   return (
     <section className="book-create">

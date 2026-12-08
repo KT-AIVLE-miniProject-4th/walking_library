@@ -3,6 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import BookForm from '../components/BookForm.jsx';
 import CoverGenerator from '../components/CoverGenerator.jsx';
 import { getBook, updateBook } from '../api/books.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { canEditBook } from '../utils/canEditBook.js';
 import './BookCreatePage.css';
 import './BookEditPage.css';
 
@@ -16,6 +18,7 @@ function BookEditPage({ onBookUpdated }) {
   const [serverError, setServerError] = useState(null);
   const [coverImageUrl, setCoverImageUrl] = useState('');
   const [coverDraft, setCoverDraft] = useState(null);
+  const { me, loading: authLoading } = useAuth();
 
   useEffect(() => {
     setLoading(true);
@@ -61,7 +64,7 @@ function BookEditPage({ onBookUpdated }) {
     }
   };
 
-  if (loading) return <p className="empty-state">불러오는 중...</p>;
+  if (loading || authLoading) return <p className="empty-state">불러오는 중...</p>;
 
   if (error) {
     return (
@@ -77,6 +80,16 @@ function BookEditPage({ onBookUpdated }) {
       <div className="empty-state">
         <p>도서를 찾을 수 없어요.</p>
         <Link to="/" className="btn">목록으로 돌아가기</Link>
+      </div>
+    );
+  }
+
+  // 주소창에 /books/1/edit 를 직접 쳐서 들어온 경우도 막기
+  if (!canEditBook(me, book)) {
+    return (
+      <div className="empty-state">
+        <p>{me ? '본인이 등록한 도서만 수정할 수 있어요.' : '로그인이 필요해요.'}</p>
+        <Link to={`/books/${book.id}`} className="btn">도서로 돌아가기</Link>
       </div>
     );
   }

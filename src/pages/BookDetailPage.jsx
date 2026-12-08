@@ -3,6 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getBook, deleteBook } from '../api/books.js';
 import { formatDate } from '../utils/formatDate.js';
 import LikeButton from '../components/LikeButton.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { canEditBook } from '../utils/canEditBook.js';
 import './BookDetailPage.css';
 
 function BookDetailPage({ onBookDeleted }) {
@@ -12,6 +14,7 @@ function BookDetailPage({ onBookDeleted }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const { me } = useAuth();
 
   useEffect(() => {
     setLoading(true);
@@ -85,12 +88,17 @@ function BookDetailPage({ onBookDeleted }) {
 
         <div className="book-detail-actions">
           <LikeButton bookId={book.id} />
-          <Link to={`/books/${book.id}/edit`} className="btn">
-            수정
-          </Link>
-          <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
-            {deleting ? '삭제 중...' : '삭제'}
-          </button>
+          {/* 내가 등록한 도서일 때만 수정·삭제 버튼 표시 */}
+          {canEditBook(me, book) && (
+            <>
+              <Link to={`/books/${book.id}/edit`} className="btn">
+                수정
+              </Link>
+              <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
+                {deleting ? '삭제 중...' : '삭제'}
+              </button>
+            </>
+          )}
         </div>
 
         <Link to="/#book-list" className="book-detail-back">
