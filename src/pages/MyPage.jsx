@@ -365,10 +365,11 @@ function MyPage() {
       {/* 하단: 회원 탈퇴 */}
       {accountConfirm !== 'withdraw' && (
         <div className="mypage-account-actions">
+          {/* 오류 문구는 버튼 왼쪽에 (버튼이 항상 오른쪽 끝에 오도록) */}
+          {accountError.type === 'withdraw' && <span className="mypage-message">{accountError.text}</span>}
           <button type="button" className="btn btn-danger" onClick={() => askAccount('withdraw')}>
             회원 탈퇴
           </button>
-          {accountError.type === 'withdraw' && <span className="mypage-message">{accountError.text}</span>}
         </div>
       )}
 

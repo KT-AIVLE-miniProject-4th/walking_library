@@ -298,10 +298,11 @@
 }
 
 /* .book-grid 모양은 BookListPage.css 것을 그대로 씀 */
-/* 하단 계정 버튼 (로그아웃 + 회원 탈퇴) */
+/* 하단 회원 탈퇴 버튼: 오른쪽 정렬 */
 .mypage-account-actions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-3);
 }
