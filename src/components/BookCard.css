@@ -176,8 +176,29 @@
 }
 
 .book-card-meta {
+  min-width: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 좋아요 수: 장르 바로 밑, 오른쪽 정렬 */
+.book-card-likes {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* 하트: 글자보다 크게, 비율 고정(SVG) */
+.book-card-likes-icon {
+  flex-shrink: 0;
+  font-size: var(--text-lg);
+  color: var(--color-danger);
 }
 
 /* 모바일: 터치 환경에서는 제목과 저자 항상 표시 */

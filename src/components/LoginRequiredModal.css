@@ -1,0 +1,40 @@
+/* ===== 로그인 필요 팝업 ===== */
+.login-modal {
+  width: min(400px, calc(100% - var(--space-6)));
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+}
+
+/* 모달 뒤 어두운 배경 */
+.login-modal::backdrop {
+  background: var(--color-overlay);
+}
+
+.login-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.login-modal-title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.login-modal-text {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  word-break: keep-all;
+}
+
+.login-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

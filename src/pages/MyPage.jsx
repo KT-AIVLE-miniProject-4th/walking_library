@@ -6,6 +6,7 @@ import { deleteMe, getMyBooks, getMyLikes } from '../api/members.js';
 import ProfileCard from '../components/ProfileCard.jsx';
 import EditProfileModal from '../components/EditProfileModal.jsx';
 import MyBookTabs from '../components/MyBookTabs.jsx';
+import WithdrawModal from '../components/WithdrawModal.jsx';
 import './MyPage.css';
 
 function MyPage() {
@@ -14,7 +15,7 @@ function MyPage() {
   const [myBooks, setMyBooks] = useState([]);
   const [myLikes, setMyLikes] = useState([]);
   const [editing, setEditing] = useState(false); // "내 정보 수정" 모달 열림 여부
-  const [confirmingWithdraw, setConfirmingWithdraw] = useState(false); // "정말 탈퇴할까요?" 단계
+  const [confirmingWithdraw, setConfirmingWithdraw] = useState(false); // 탈퇴 확인 팝업 열림 여부
   const [withdrawing, setWithdrawing] = useState(false); // 탈퇴 요청 중
   const [withdrawError, setWithdrawError] = useState('');
 
@@ -69,28 +70,21 @@ function MyPage() {
       <MyBookTabs myBooks={myBooks} myLikes={myLikes} />
 
       {/* 하단: 회원 탈퇴 */}
-      {!confirmingWithdraw && (
-        <div className="mypage-account-actions">
-          {/* 오류 문구는 버튼 왼쪽에 (버튼이 항상 오른쪽 끝에 오도록) */}
-          {withdrawError && <span className="mypage-message">{withdrawError}</span>}
-          <button type="button" className="btn btn-danger" onClick={askWithdraw}>
-            회원 탈퇴
-          </button>
-        </div>
-      )}
+      <div className="mypage-account-actions">
+        {/* 오류 문구는 버튼 왼쪽에 (버튼이 항상 오른쪽 끝에 오도록) */}
+        {withdrawError && <span className="mypage-message">{withdrawError}</span>}
+        <button type="button" className="btn btn-danger" onClick={askWithdraw}>
+          회원 탈퇴
+        </button>
+      </div>
 
-      {/* 회원 탈퇴 확인 단계: 되돌릴 수 없으므로 빨간 띠로 경고 */}
-      {confirmingWithdraw && (
-        <div className="mypage-actions mypage-confirm mypage-confirm-danger" role="alert">
-          <span className="mypage-confirm-text">정말 탈퇴할까요? 내가 쓴 책과 좋아요가 모두 삭제돼요.</span>
-          <button type="button" className="btn btn-danger" onClick={handleWithdraw} disabled={withdrawing}>
-            {withdrawing ? '탈퇴 중...' : '네, 탈퇴'}
-          </button>
-          <button type="button" className="btn" onClick={() => setConfirmingWithdraw(false)} disabled={withdrawing}>
-            아니요
-          </button>
-        </div>
-      )}
+      {/* 회원 탈퇴 확인 팝업: 되돌릴 수 없으므로 경고 후 한 번 더 확인 */}
+      <WithdrawModal
+        open={confirmingWithdraw}
+        onClose={() => setConfirmingWithdraw(false)}
+        onConfirm={handleWithdraw}
+        withdrawing={withdrawing}
+      />
     </div>
   );
 }

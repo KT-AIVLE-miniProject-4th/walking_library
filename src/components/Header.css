@@ -79,8 +79,23 @@
 }
 
 .header-link {
+  /* 세로로 쌓기: 아래 ::after(숨긴 굵은 글자)가 폭만 차지 */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   font-size: var(--text-sm);
   color: var(--color-primary);
+}
+
+/* hover 시 굵어져도 옆 메뉴가 밀리지 않도록, 굵은 글자 폭을 미리 확보 (보이지 않음) */
+.header-link::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  user-select: none;
+  pointer-events: none;
 }
 
 .header-link:hover,
