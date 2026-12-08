@@ -30,6 +30,9 @@ function MyPage() {
   const [editing, setEditing] = useState(false); // "내 정보 수정" 모달 열림 여부
   const dialogRef = useRef(null); // 수정 모달(<dialog>)
   const [confirming, setConfirming] = useState(false); // 저장 전 "이렇게 저장할까요?" 단계
+  const [accountConfirm, setAccountConfirm] = useState(null); // 하단 확인 단계: null | 'logout' | 'withdraw'
+  const [accountBusy, setAccountBusy] = useState(false); // 로그아웃·탈퇴 요청 중
+  const [accountError, setAccountError] = useState({ type: null, text: '' }); // 어느 버튼 옆에 띄울지 type으로 구분
 
   // 폼 입력값을 현재 회원 정보로 채우기
   const resetForm = () => {
@@ -116,24 +119,35 @@ function MyPage() {
 
   // 로그아웃: 세션 삭제 후 첫 화면으로 (헤더의 로그아웃과 같은 동작)
   const handleLogout = async () => {
+    setAccountBusy(true);
     try {
       await logout();
       setMe(null);
       navigate('/');
     } catch (err) {
-      alert(err.message);
+      setAccountError({ type: 'logout', text: err.message });
+      setAccountConfirm(null);
+      setAccountBusy(false);
     }
   };
 
   const handleWithdraw = async () => {
-    if (!window.confirm('정말 탈퇴할까요? 내가 쓴 책과 좋아요가 모두 삭제돼요.')) return;
+    setAccountBusy(true);
     try {
       await deleteMe();
       setMe(null);
       navigate('/');
     } catch (err) {
-      alert(`탈퇴 실패: ${err.message}`);
+      setAccountError({ type: 'withdraw', text: `탈퇴 실패: ${err.message}` });
+      setAccountConfirm(null);
+      setAccountBusy(false);
     }
+  };
+
+  // 하단 버튼 클릭: 바로 실행하지 않고 확인 단계로
+  const askAccount = (type) => {
+    setAccountError({ type: null, text: '' });
+    setAccountConfirm(type);
   };
 
   if (loading) return <p className="empty-state">불러오는 중...</p>;
@@ -173,8 +187,11 @@ function MyPage() {
               </ul>
             )}
           </div>
-          <p className="mypage-email">{me.email}</p>
-          {joinedAt && <p className="mypage-joined">가입 {joinedAt}</p>}
+          {/* 이메일 · 가입일 한 줄 */}
+          <p className="mypage-meta">
+            <span className="mypage-email">{me.email}</span>
+            {joinedAt && <span className="mypage-joined">가입 {joinedAt}</span>}
+          </p>
         </div>
 
         <dl className="mypage-stats">
@@ -188,11 +205,44 @@ function MyPage() {
           </div>
         </dl>
 
-        {/* 숫자 아래 오른쪽: "내 정보 수정" 버튼 */}
+        {/* 상자 하단 왼쪽: "내 정보 수정 | 로그아웃" — 로그아웃을 누르면 오른쪽에 확인 문구가 이어서 나옴 */}
         <div className="mypage-profile-actions">
-          <button type="button" className="btn" onClick={openEditing} aria-haspopup="dialog">
+          <button type="button" className="btn mypage-text-btn" onClick={openEditing} aria-haspopup="dialog">
             내 정보 수정
           </button>
+          <span className="mypage-divider" aria-hidden="true">
+            |
+          </span>
+          <button
+            type="button"
+            className="btn mypage-text-btn"
+            onClick={() => askAccount('logout')}
+            aria-expanded={accountConfirm === 'logout'}
+          >
+            로그아웃
+          </button>
+
+          {accountConfirm === 'logout' && (
+            <span className="mypage-inline-confirm" role="status">
+              <span className="mypage-confirm-text">진짜 로그아웃할까요?</span>
+              <button type="button" className="btn mypage-text-btn" onClick={handleLogout} disabled={accountBusy}>
+                {accountBusy ? '로그아웃 중...' : '예'}
+              </button>
+              <span className="mypage-divider" aria-hidden="true">
+                |
+              </span>
+              <button
+                type="button"
+                className="btn mypage-text-btn"
+                onClick={() => setAccountConfirm(null)}
+                disabled={accountBusy}
+              >
+                아니요
+              </button>
+            </span>
+          )}
+
+          {accountError.type === 'logout' && <span className="mypage-message">{accountError.text}</span>}
         </div>
       </section>
 
@@ -278,15 +328,28 @@ function MyPage() {
         )}
       </section>
 
-      {/* 하단 계정 버튼: 로그아웃 + 회원 탈퇴 */}
-      <div className="mypage-account-actions">
-        <button type="button" className="btn" onClick={handleLogout}>
-          로그아웃
-        </button>
-        <button type="button" className="btn btn-danger" onClick={handleWithdraw}>
-          회원 탈퇴
-        </button>
-      </div>
+      {/* 하단: 회원 탈퇴 */}
+      {accountConfirm !== 'withdraw' && (
+        <div className="mypage-account-actions">
+          <button type="button" className="btn btn-danger" onClick={() => askAccount('withdraw')}>
+            회원 탈퇴
+          </button>
+          {accountError.type === 'withdraw' && <span className="mypage-message">{accountError.text}</span>}
+        </div>
+      )}
+
+      {/* 회원 탈퇴 확인 단계: 되돌릴 수 없으므로 빨간 띠로 경고 */}
+      {accountConfirm === 'withdraw' && (
+        <div className="mypage-actions mypage-confirm mypage-confirm-danger" role="alert">
+          <span className="mypage-confirm-text">정말 탈퇴할까요? 내가 쓴 책과 좋아요가 모두 삭제돼요.</span>
+          <button type="button" className="btn btn-danger" onClick={handleWithdraw} disabled={accountBusy}>
+            {accountBusy ? '탈퇴 중...' : '네, 탈퇴'}
+          </button>
+          <button type="button" className="btn" onClick={() => setAccountConfirm(null)} disabled={accountBusy}>
+            아니요
+          </button>
+        </div>
+      )}
     </div>
   );
 }
