@@ -10,7 +10,9 @@
 .mypage-profile {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas: 'avatar info stats';
+  grid-template-areas:
+    'avatar info stats'
+    'avatar info actions'; /* 숫자 아래에 "내 정보 수정" 버튼 */
   align-items: center;
   column-gap: var(--space-5);
   row-gap: var(--space-4);
@@ -71,6 +73,16 @@
   font-size: var(--text-sm);
 }
 
+/* "내 정보 수정" 버튼 + 저장 완료 메시지: 숫자 아래 오른쪽 정렬 */
+.mypage-profile-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
 /* 쓴 책·좋아요 숫자 */
 .mypage-stats {
   grid-area: stats;
@@ -99,15 +111,27 @@
   line-height: 1.2;
 }
 
+/* ===== 내 정보 수정 모달 ===== */
+.mypage-dialog {
+  width: min(480px, calc(100% - var(--space-6)));
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+}
+
+/* 모달 뒤 어두운 배경 */
+.mypage-dialog::backdrop {
+  background: var(--color-overlay);
+}
+
 .mypage-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 480px;
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  padding: var(--space-6);
 }
 
 .mypage-email {
@@ -138,8 +162,23 @@
 
 .mypage-actions {
   display: flex;
+  flex-wrap: wrap; /* 좁은 모달에서 버튼이 다음 줄로 */
   align-items: center;
   gap: var(--space-3);
+}
+
+/* 저장 확인 단계: 연한 베이지 띠 안에 질문 + 버튼 */
+.mypage-confirm {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+
+.mypage-confirm-text {
+  margin-right: auto; /* 질문은 왼쪽, 버튼은 오른쪽 */
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .mypage-message {
