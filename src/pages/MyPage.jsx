@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { GOOGLE_LOGIN_URL } from '../api/auth.js';
 import { deleteMe, getMyBooks, getMyLikes, updateMe } from '../api/members.js';
 import BookCard from '../components/BookCard.jsx';
+import { formatDate } from '../utils/formatDate.js';
 import './MyPage.css';
 
 // 성별 값은 백엔드와 같은 문자열 사용 (팀 합의: MALE / FEMALE / NONE)
@@ -13,6 +14,9 @@ const GENDERS = [
   { value: 'FEMALE', label: '여성' },
   { value: 'NONE', label: '밝히지 않음' },
 ];
+
+// 성별 값 → 화면에 보일 글자 (선택 안 했으면 빈 문자열)
+const genderLabel = (value) => GENDERS.find((g) => g.value === value && value !== '')?.label ?? '';
 
 function MyPage() {
   const { me, setMe, loading } = useAuth();
@@ -86,12 +90,47 @@ function MyPage() {
     );
   }
 
+  const name = me.username || '회원';
+  const initial = name.trim().charAt(0).toUpperCase();
+  const joinedAt = formatDate(me.createdAt); // 백엔드가 가입일을 주지 않으면 빈 문자열 → 뱃지 숨김
+  const gender = genderLabel(me.gender);
+
   return (
     <div className="mypage">
-      <h1 className="page-title">마이페이지</h1>
+      {/* ===== 프로필 카드 ("○○님의 서재"가 페이지 제목 역할) ===== */}
+      <section className="mypage-profile" aria-label="내 프로필">
+        <div className="mypage-avatar" aria-hidden="true">
+          {initial}
+        </div>
+
+        <div className="mypage-profile-info">
+          {/* 제목 오른쪽에 출생연도·성별 뱃지 */}
+          <div className="mypage-name-row">
+            <h1 className="mypage-name">{name}님의 서재</h1>
+            {(me.birthyear || gender) && (
+              <ul className="mypage-badges">
+                {me.birthyear && <li className="badge">{me.birthyear}년생</li>}
+                {gender && <li className="badge">{gender}</li>}
+              </ul>
+            )}
+          </div>
+          <p className="mypage-email">{me.email}</p>
+          {joinedAt && <p className="mypage-joined">가입 {joinedAt}</p>}
+        </div>
+
+        <dl className="mypage-stats">
+          <div className="mypage-stat">
+            <dt>쓴 책</dt>
+            <dd>{myBooks.length}</dd>
+          </div>
+          <div className="mypage-stat">
+            <dt>좋아요</dt>
+            <dd>{myLikes.length}</dd>
+          </div>
+        </dl>
+      </section>
 
       <form className="mypage-form" onSubmit={handleSubmit}>
-        <p className="mypage-email">{me.email}</p>
         <label className="mypage-field">
           닉네임
           <input name="username" value={form.username} onChange={handleChange} maxLength={20} />
