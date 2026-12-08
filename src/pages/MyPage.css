@@ -115,29 +115,6 @@
   text-decoration: underline;
 }
 
-/* ===== 내 정보 수정 모달 ===== */
-.mypage-dialog {
-  width: min(480px, calc(100% - var(--space-6)));
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow);
-}
-
-/* 모달 뒤 어두운 배경 */
-.mypage-dialog::backdrop {
-  background: var(--color-overlay);
-}
-
-.mypage-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
-}
-
 .mypage-email {
   margin: 0;
   color: var(--color-text-muted);
@@ -145,28 +122,10 @@
   overflow-wrap: anywhere;
 }
 
-.mypage-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.mypage-field input,
-.mypage-field select {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 400;
-}
-
+/* 버튼 줄·확인 띠: 탈퇴 확인과 EditProfileModal에서 같이 씀 */
 .mypage-actions {
   display: flex;
-  flex-wrap: wrap; /* 좁은 모달에서 버튼이 다음 줄로 */
+  flex-wrap: wrap; /* 좁은 화면에서 버튼이 다음 줄로 */
   align-items: center;
   gap: var(--space-3);
 }
@@ -266,11 +225,6 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-size: var(--text-sm);
-}
-
-.mypage-subtitle {
-  margin: 0;
-  font-size: var(--text-xl);
 }
 
 /* .book-grid 모양은 BookListPage.css 것을 그대로 씀 */
