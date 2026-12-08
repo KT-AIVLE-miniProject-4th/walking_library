@@ -10,12 +10,10 @@
 .mypage-profile {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    'avatar info stats'
-    '. actions actions'; /* 아래 줄: 이메일·가입일과 왼쪽 끝을 맞춰 "내 정보 수정" + "로그아웃" */
+  grid-template-areas: 'avatar info actions'; /* 오른쪽 칸: "내 정보 수정 | 로그아웃" */
   align-items: center;
   column-gap: var(--space-5);
-  row-gap: var(--space-2); /* 정보와 버튼 사이 간격 좁게 */
+  row-gap: var(--space-2);
   padding: var(--space-6);
   background: var(--color-surface);
   border-block: 1px solid var(--color-border); /* 위·아래 테두리만 */
@@ -87,19 +85,19 @@
   font-size: var(--text-sm);
 }
 
-/* "내 정보 수정" + "로그아웃" 버튼: 프로필 상자 하단 왼쪽 */
+/* "내 정보 수정" + "로그아웃" 버튼: 프로필 카드 오른쪽 (예전 숫자 자리) */
 .mypage-profile-actions {
   grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: var(--space-3); /* 버튼 | 버튼 사이 간격 */
 }
 
 /* 테두리 없는 글자 버튼 (index.css의 .btn이 나중에 불러와져서 .btn과 함께 지정) */
 .btn.mypage-text-btn {
-  padding-inline: 0; /* 글자가 위의 이메일·가입일과 같은 선에서 시작하도록 */
+  padding-inline: 0; /* 글자만 보이도록 좌우 여백 없음 */
   border: none;
   background: none;
   color: var(--color-primary); /* 이메일·가입일(연한 갈색)과 구분되는 초록 */
@@ -115,34 +113,6 @@
 .btn.mypage-text-btn:hover {
   color: var(--color-primary-hover);
   text-decoration: underline;
-}
-
-/* 쓴 책·좋아요 숫자 */
-.mypage-stats {
-  grid-area: stats;
-  display: flex;
-  gap: var(--space-5);
-  margin: 0;
-}
-
-.mypage-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: var(--space-8);
-}
-
-.mypage-stat dt {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.mypage-stat dd {
-  margin: 0;
-  color: var(--color-primary);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 /* ===== 내 정보 수정 모달 ===== */
@@ -225,13 +195,13 @@
   color: var(--color-danger);
 }
 
-/* 로그아웃 버튼 오른쪽에 이어지는 확인: "진짜 로그아웃할까요? 예 | 아니요" */
+/* 로그아웃 확인: "내 정보 수정 | 로그아웃" 자리에 바꿔 끼워지는 "로그아웃할까요? 예 | 아니요" */
 .mypage-inline-confirm {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-3);
-  margin-left: var(--space-3);
 }
 
 .mypage-inline-confirm .mypage-confirm-text {

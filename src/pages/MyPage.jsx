@@ -215,37 +215,13 @@ function MyPage() {
           </p>
         </div>
 
-        <dl className="mypage-stats">
-          <div className="mypage-stat">
-            <dt>쓴 책</dt>
-            <dd>{myBooks.length}</dd>
-          </div>
-          <div className="mypage-stat">
-            <dt>좋아요</dt>
-            <dd>{myLikes.length}</dd>
-          </div>
-        </dl>
-
-        {/* 상자 하단 왼쪽: "내 정보 수정 | 로그아웃" — 로그아웃을 누르면 오른쪽에 확인 문구가 이어서 나옴 */}
+        {/* 카드 오른쪽: "내 정보 수정 | 로그아웃"
+            로그아웃을 누르면 같은 자리가 "로그아웃할까요? 예 | 아니요"로 바뀜
+            (쓴 책·좋아요 숫자는 아래 탭 옆 개수로 대신함) */}
         <div className="mypage-profile-actions">
-          <button type="button" className="btn mypage-text-btn" onClick={openEditing} aria-haspopup="dialog">
-            내 정보 수정
-          </button>
-          <span className="mypage-divider" aria-hidden="true">
-            |
-          </span>
-          <button
-            type="button"
-            className="btn mypage-text-btn"
-            onClick={() => askAccount('logout')}
-            aria-expanded={accountConfirm === 'logout'}
-          >
-            로그아웃
-          </button>
-
-          {accountConfirm === 'logout' && (
+          {accountConfirm === 'logout' ? (
             <span className="mypage-inline-confirm" role="status">
-              <span className="mypage-confirm-text">진짜 로그아웃할까요?</span>
+              <span className="mypage-confirm-text">로그아웃할까요?</span>
               <button type="button" className="btn mypage-text-btn" onClick={handleLogout} disabled={accountBusy}>
                 {accountBusy ? '로그아웃 중...' : '예'}
               </button>
@@ -261,9 +237,20 @@ function MyPage() {
                 아니요
               </button>
             </span>
+          ) : (
+            <>
+              {accountError.type === 'logout' && <span className="mypage-message">{accountError.text}</span>}
+              <button type="button" className="btn mypage-text-btn" onClick={openEditing} aria-haspopup="dialog">
+                내 정보 수정
+              </button>
+              <span className="mypage-divider" aria-hidden="true">
+                |
+              </span>
+              <button type="button" className="btn mypage-text-btn" onClick={() => askAccount('logout')}>
+                로그아웃
+              </button>
+            </>
           )}
-
-          {accountError.type === 'logout' && <span className="mypage-message">{accountError.text}</span>}
         </div>
       </section>
 
