@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { GOOGLE_LOGIN_URL } from '../api/auth.js';
+import { GOOGLE_LOGIN_URL, logout } from '../api/auth.js';
 import { deleteMe, getMyBooks, getMyLikes, updateMe } from '../api/members.js';
 import BookCard from '../components/BookCard.jsx';
 import { formatDate } from '../utils/formatDate.js';
@@ -63,6 +63,17 @@ function MyPage() {
       setMessage(err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  // 로그아웃: 세션 삭제 후 첫 화면으로 (헤더의 로그아웃과 같은 동작)
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setMe(null);
+      navigate('/');
+    } catch (err) {
+      alert(err.message);
     }
   };
 
@@ -183,9 +194,15 @@ function MyPage() {
         )}
       </section>
 
-      <button type="button" className="btn btn-danger mypage-withdraw" onClick={handleWithdraw}>
-        회원 탈퇴
-      </button>
+      {/* 하단 계정 버튼: 로그아웃 + 회원 탈퇴 */}
+      <div className="mypage-account-actions">
+        <button type="button" className="btn" onClick={handleLogout}>
+          로그아웃
+        </button>
+        <button type="button" className="btn btn-danger" onClick={handleWithdraw}>
+          회원 탈퇴
+        </button>
+      </div>
     </div>
   );
 }

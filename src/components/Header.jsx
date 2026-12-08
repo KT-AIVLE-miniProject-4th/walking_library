@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { GOOGLE_LOGIN_URL, logout } from '../api/auth.js';
+import { GOOGLE_LOGIN_URL } from '../api/auth.js';
 import logoIcon from '../assets/책임 아이콘.png';
 import './Header.css';
 
@@ -9,22 +9,11 @@ function Header() {
   const { pathname } = useLocation();
   const headerRef = useRef(null);
   const [overHero, setOverHero] = useState(false);
-  const { me, setMe, loading } = useAuth();
-  const navigate = useNavigate();
+  const { me, loading } = useAuth();
 
   // 구글 로그인: 백엔드 주소로 페이지 이동 (fetch 아님)
   const handleLogin = () => {
     window.location.href = GOOGLE_LOGIN_URL;
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      setMe(null);
-      navigate('/');
-    } catch (err) {
-      alert(err.message);
-    }
   };
 
   useEffect(() => {
@@ -78,15 +67,11 @@ function Header() {
               구글 로그인
             </button>
           )}
+          {/* 로그아웃 버튼은 마이페이지 하단으로 옮김 */}
           {!loading && me && (
-            <>
-              <NavLink to="/mypage" className="header-link">
-                {me.username}님
-              </NavLink>
-              <button type="button" className="header-link header-logout" onClick={handleLogout}>
-                로그아웃
-              </button>
-            </>
+            <NavLink to="/mypage" className="header-link">
+              {me.username} 님
+            </NavLink>
           )}
         </nav>
       </div>
