@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import BookCard from '../components/BookCard.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import GenreFilter from '../components/GenreFilter.jsx';
+import SortToggle from '../components/SortToggle.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import { normalizeForSearch } from '../utils/searchKorean.js';
 import { getPopularBooks } from '../api/books.js';
@@ -12,14 +13,17 @@ function BookListPage({ books, loading, error }) {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('');
   const location = useLocation();
-  const [popularBooks, setPopularBooks] = useState([]);
+  const [sort, setSort] = useState('latest'); // 'latest' 등록순 | 'likes' 인기순 | 'title' 가나다순
+  const [likeRank, setLikeRank] = useState(null); // 인기순 순위: Map(도서 id → 순위)
 
-  // 인기 도서: 좋아요 많은 순 상위 5권 (실패해도 목록은 그대로 보이도록 조용히 무시)
+  // 인기순: 백엔드 GET /api/books?sort=likes 가 돌려준 순서를 순위로 저장
+  // (실패하면 순위 없이 등록순처럼 보이도록 조용히 무시)
   useEffect(() => {
+    if (sort !== 'likes') return;
     getPopularBooks()
-      .then((data) => setPopularBooks(data.slice(0, 5)))
-      .catch(() => setPopularBooks([]));
-  }, [books]);
+      .then((data) => setLikeRank(new Map(data.map((book, index) => [book.id, index]))))
+      .catch(() => setLikeRank(null));
+  }, [sort, books]);
 
   useEffect(() => {
     if (!loading && location.hash === '#book-list') {
@@ -36,6 +40,17 @@ function BookListPage({ books, loading, error }) {
       normalizeForSearch(book.title).includes(keyword) ||
       normalizeForSearch(book.author).includes(keyword);
     return matchesGenre && matchesKeyword;
+  });
+
+  // 정렬 (원본 배열을 바꾸지 않도록 복사 후 정렬)
+  const sortedBooks = [...filteredBooks].sort((a, b) => {
+    if (sort === 'title') return a.title.localeCompare(b.title, 'ko');
+    if (sort === 'likes' && likeRank) {
+      const rankA = likeRank.get(a.id) ?? Infinity;
+      const rankB = likeRank.get(b.id) ?? Infinity;
+      if (rankA !== rankB) return rankA - rankB;
+    }
+    return (b.createdAt ?? '').localeCompare(a.createdAt ?? ''); // 등록순(최신 먼저)
   });
 
   const emptyMessage = [genre && `'${genre}' 장르`, keyword && `"${query.trim()}" 검색`]
@@ -60,23 +75,13 @@ function BookListPage({ books, loading, error }) {
         </a>
       </section>
 
-      {popularBooks.length > 0 && (
-        <section className="book-list popular-books">
-          <h2 className="page-title">인기 도서</h2>
-          <div className="book-grid">
-            {popularBooks.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </div>
-        </section>
-      )}
-
       <section id="book-list" className="book-list">
         <div className="book-list-toolbar">
           <h2 className="page-title">
             도서 목록
             {!loading && !error && <span className="book-list-count">{filteredBooks.length}권</span>}
           </h2>
+          <SortToggle value={sort} onChange={setSort} />
           <SearchBar value={query} onChange={setQuery} />
           <GenreFilter value={genre} onChange={setGenre} />
         </div>
@@ -91,7 +96,7 @@ function BookListPage({ books, loading, error }) {
         )}
         {!loading && !error && filteredBooks.length > 0 && (
           <div className="book-grid">
-            {filteredBooks.map((book) => (
+            {sortedBooks.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}
           </div>
