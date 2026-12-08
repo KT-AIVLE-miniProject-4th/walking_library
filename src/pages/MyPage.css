@@ -284,6 +284,11 @@
 }
 /* ===== 좁은 화면 (720px 이하) ===== */
 @media (max-width: 720px) {
+  /* "○○님의 서재" 제목: 줄바꿈이 덜 생기도록 한 단계 작게 */
+  .mypage-name {
+    font-size: var(--text-xl);
+  }
+
   /* 이메일·가입일을 두 줄로 나누고, 줄 앞에 남는 구분점은 숨김 */
   .mypage-meta {
     flex-direction: column;
