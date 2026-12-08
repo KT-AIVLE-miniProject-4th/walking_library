@@ -1,31 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { GOOGLE_LOGIN_URL, logout } from '../api/auth.js';
 import { deleteMe, getMyBooks, getMyLikes } from '../api/members.js';
-import BookCard from '../components/BookCard.jsx';
 import EditProfileModal from '../components/EditProfileModal.jsx';
+import MyBookTabs from '../components/MyBookTabs.jsx';
 import { GENDERS } from '../constants/genders.js';
 import { formatDate } from '../utils/formatDate.js';
 import './MyPage.css';
-
-// 탭 목록 : 내가 쓴 책 /  좋아요한 책 (빈 목록일 때 문구와 이동 버튼 포함)
-const TABS = [
-  {
-    key: 'books',
-    label: '내가 쓴 책',
-    emptyText: '아직 쓴 책이 없어요.',
-    emptyButton: '첫 책 쓰러 가기',
-    emptyLink: '/books/new',
-  },
-  {
-    key: 'likes',
-    label: '좋아요한 책',
-    emptyText: '아직 좋아요한 책이 없어요.',
-    emptyButton: '책 구경하러 가기',
-    emptyLink: '/#book-list',
-  },
-];
 
 // 성별 값 →  프로필 뱃지 글자. 선택 안 함('')·밝히지 않음(NONE)이면 빈 문자열 → 뱃지 숨김
 const genderLabel = (value) =>
@@ -40,7 +22,6 @@ function MyPage() {
   const [accountConfirm, setAccountConfirm] = useState(null); // 하단 확인 단계: null | 'logout' | 'withdraw'
   const [accountBusy, setAccountBusy] = useState(false); // 로그아웃·탈퇴 요청 중
   const [accountError, setAccountError] = useState({ type: null, text: '' }); // 어느 버튼 옆에 띄울지 type으로 구분
-  const [tab, setTab] = useState('books'); // 현재 탭: 'books' | 'likes' 
 
   // 로그인 정보가 오면 내 책·좋아요한 책 불러오기
   useEffect(() => {
@@ -99,8 +80,6 @@ function MyPage() {
   const initial = name.trim().charAt(0).toUpperCase();
   const joinedAt = formatDate(me.createdAt); // 백엔드가 가입일을 주지 않으면 빈 문자열 → 뱃지 숨김
   const gender = genderLabel(me.gender);
-  const currentTab = TABS.find((t) => t.key === tab);
-  const tabBooks = tab === 'books' ? myBooks : myLikes; // 지금 탭에 보여줄 책
 
   return (
     <div className="mypage">
@@ -171,43 +150,7 @@ function MyPage() {
       <EditProfileModal open={editing} onClose={() => setEditing(false)} />
 
       {/* ===== 내가 쓴 책 / 좋아요한 책 탭 ===== */}
-      <section className="mypage-section">
-        <div className="mypage-tabs" role="tablist" aria-label="내 서재">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              id={`mypage-tab-${t.key}`}
-              aria-selected={tab === t.key}
-              aria-controls="mypage-tabpanel"
-              className={`mypage-tab${tab === t.key ? ' is-active' : ''}`}
-              onClick={() => setTab(t.key)}
-            >
-              {t.label}
-              <span className="mypage-tab-count">{t.key === 'books' ? myBooks.length : myLikes.length}</span>
-            </button>
-          ))}
-        </div>
-
-        <div id="mypage-tabpanel" className="mypage-tabpanel" role="tabpanel" aria-labelledby={`mypage-tab-${tab}`}>
-          {tabBooks.length === 0 ? (
-            // 빈 목록: 다음에 할 일로 바로 가는 버튼
-            <div className="empty-state">
-              <p>{currentTab.emptyText}</p>
-              <Link to={currentTab.emptyLink} className="btn btn-primary">
-                {currentTab.emptyButton}
-              </Link>
-            </div>
-          ) : (
-            <div className="book-grid">
-              {tabBooks.map((book) => (
-                <BookCard key={book.id} book={book} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+      <MyBookTabs myBooks={myBooks} myLikes={myLikes} />
 
       {/* 하단: 회원 탈퇴 */}
       {accountConfirm !== 'withdraw' && (
