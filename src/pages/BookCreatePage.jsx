@@ -66,7 +66,9 @@ function BookCreatePage({ onBookCreated }) {
         <h1>당신의 이야기가 한 권의 책이 되는 순간</h1>
         <p>이야기를 적어 주세요. 오늘부터 당신도 작가입니다.</p>
       </div>
+      {/* 저자 = 내 필명 (백엔드도 로그인 회원의 필명으로 저장, author는 호환용으로 같이 보냄) */}
       <BookForm
+        authorName={me.username ?? ''}
         submitLabel="내 책 등록하기"
         onSubmit={handleSubmit}
         submitting={submitting}

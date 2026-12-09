@@ -42,7 +42,7 @@ function BookEditPage({ onBookUpdated }) {
     if(authLoading || !me || !canEditBook(me, book)) return;
     const patch = {};
     if (formData.title !== book.title) patch.title = formData.title;
-    if (formData.author !== book.author) patch.author = formData.author;
+    // 저자는 필명으로만 정해지므로 수정 요청에 넣지 않음
     if (formData.genre !== book.genre) patch.genre = formData.genre;
     if (formData.content !== book.content) patch.content = formData.content;
     if (coverImageUrl !== (book.coverImageUrl || '')) patch.coverImageUrl = coverImageUrl;
@@ -123,6 +123,7 @@ function BookEditPage({ onBookUpdated }) {
       <BookForm
         key={book.id}
         initialValues={book}
+        authorName={book.author}
         submitLabel="수정 내용 저장하기"
         onSubmit={handleSubmit}
         submitting={submitting}

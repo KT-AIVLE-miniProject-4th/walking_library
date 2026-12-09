@@ -214,3 +214,10 @@
   .book-form-create .book-form-actions { flex-wrap: wrap; }
   .book-form-create .book-form-actions .btn-primary { flex: 1; }
 }
+
+/* 저자(필명): 읽기 전용 → 입력칸이 아닌 것처럼 흐리게 */
+.book-form-field input.book-form-readonly {
+  background: var(--color-primary-soft);
+  color: var(--color-text-muted);
+  cursor: default;
+}

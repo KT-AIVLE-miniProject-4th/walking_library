@@ -9,7 +9,8 @@ import MyBookTabs from '../components/MyBookTabs.jsx';
 import WithdrawModal from '../components/WithdrawModal.jsx';
 import './MyPage.css';
 
-function MyPage() {
+// onWithdrawn: 탈퇴 후 App의 도서 목록을 서버에서 다시 받는 함수 (내가 쓴 책이 함께 삭제되므로)
+function MyPage({ onWithdrawn }) {
   const { me, setMe, loading } = useAuth();
   const navigate = useNavigate();
   const [myBooks, setMyBooks] = useState([]);
@@ -30,6 +31,7 @@ function MyPage() {
     setWithdrawing(true);
     try {
       await deleteMe();
+      await onWithdrawn?.(); // 삭제된 내 책이 목록에서 바로 빠지도록 (실패해도 탈퇴는 완료)
       setMe(null);
       navigate('/');
     } catch (err) {

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { logout } from '../api/auth.js';
 import { GENDERS } from '../constants/genders.js';
 import { formatDate } from '../utils/formatDate.js';
+import Avatar from './Avatar.jsx';
 import './ProfileCard.css';
 
 // 성별 값 → 프로필 뱃지 글자. 선택 안 함('')·밝히지 않음(NONE)이면 빈 문자열 → 뱃지 숨김
@@ -41,15 +42,13 @@ function ProfileCard({ onEdit }) {
   };
 
   const name = me.username || '회원';
-  const initial = name.trim().charAt(0).toUpperCase();
   const joinedAt = formatDate(me.createdAt); // 백엔드가 가입일을 주지 않으면 빈 문자열 → 숨김
   const gender = genderLabel(me.gender);
 
   return (
     <section className="profile-card" aria-label="내 프로필">
-      <div className="profile-card-avatar" aria-hidden="true">
-        {initial}
-      </div>
+      {/* 프로필 사진 (없으면 필명 첫 글자) */}
+      <Avatar src={me.profileImageUrl} name={name} size="lg" className="profile-card-avatar" />
 
       <div className="profile-card-info">
         {/* 제목 오른쪽에 출생연도·성별 뱃지 */}

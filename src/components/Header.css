@@ -98,6 +98,15 @@
   pointer-events: none;
 }
 
+/* 오른쪽 위 프로필: 사진 + "필명 님" (hover·현재 페이지면 글자 굵게) */
+.header-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.header-profile:hover .header-link,
+.header-profile.active .header-link,
 .header-link:hover,
 .header-link.active {
   color: var(--color-primary-hover);
@@ -123,6 +132,7 @@
 }
 
 /* 사진 위 hover: 밑줄 없이 흰 글자 유지 (굵게는 위 .header-link:hover 공통 규칙) */
+.header-transparent .header-profile:hover .header-link,
 .header-transparent .header-link:hover {
   color: var(--color-on-primary);
 }

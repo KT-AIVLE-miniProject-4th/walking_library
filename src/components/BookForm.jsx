@@ -14,12 +14,13 @@ function BookForm({
   submitLabel = '저장',
   coverImageUrl = '',
   onOpenCoverGenerator,
+  authorName = '', // 저자 = 내 필명 (직접 입력하지 않음, 마이페이지에서 변경)
 }) {
   const navigate = useNavigate();
   const isNew = initialValues.id == null;
   const [form, setForm] = useState({
     title: initialValues.title,
-    author: initialValues.author,
+    author: authorName || initialValues.author,
     genre: initialValues.genre,
     content: initialValues.content,
   });
@@ -51,7 +52,7 @@ function BookForm({
     if (!form.title.trim())            newErrors.title = '제목을 입력해 주세요.';
     else if (form.title.length > 50)   newErrors.title = '제목은 50자 이하로 입력해 주세요.';
 
-    if (!form.author.trim())           newErrors.author = '저자를 입력해 주세요.';
+    if (!form.author.trim())           newErrors.author = '필명이 없어요. 마이페이지에서 필명을 정해 주세요.';
 
     if (!form.genre)                   newErrors.genre = '장르를 선택해 주세요.';
 
@@ -75,11 +76,12 @@ function BookForm({
         <span className="book-form-hint">책의 첫인상이 될 이름을 지어주세요.</span>
       </label>
 
+      {/* 저자: 내 필명으로 자동 등록 (읽기 전용) */}
       <label className="book-form-field">
-        <span className="book-form-label"><small>02</small> 저자 <span className="required" aria-label="필수">*</span></span>
-        <input name="author" value={form.author} onChange={handleChange} placeholder="책에 남길 당신의 이름" />
+        <span className="book-form-label"><small>02</small> 저자</span>
+        <input name="author" value={form.author} readOnly aria-readonly="true" className="book-form-readonly" />
         {errors.author && <p className="book-form-error">{errors.author}</p>}
-        <span className="book-form-hint">독자에게 보여질 작가 이름이에요.</span>
+        <span className="book-form-hint">내 필명으로 자동 등록돼요. 필명은 마이페이지에서 바꿀 수 있어요.</span>
       </label>
 
       <label className="book-form-field">

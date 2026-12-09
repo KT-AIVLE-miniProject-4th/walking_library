@@ -44,3 +44,15 @@
   font: inherit;
   font-weight: 400;
 }
+
+/* 필명 안내·중복 확인 결과 */
+.profile-modal-hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  word-break: keep-all;
+}
+
+.profile-modal-hint-error {
+  color: var(--color-danger);
+}
