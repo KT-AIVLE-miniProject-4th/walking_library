@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { canEditBook } from '../utils/canEditBook.js';
 import './BookDetailPage.css';
 
+import AuthorBooksModal from '../components/AuthorBooksModal.jsx';
+
 function BookDetailPage({ onBookDeleted }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -18,6 +20,8 @@ function BookDetailPage({ onBookDeleted }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  // 추가
+  const [authorModalOpen, setAuthorModalOpen] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -88,7 +92,15 @@ function BookDetailPage({ onBookDeleted }) {
       <div className="book-detail-info">
         <span className="badge">{book.genre}</span>
         <h1 className="book-detail-title">{book.title}</h1>
-        <p className="book-detail-author">{book.author}</p>
+        <button
+            type="button"
+            className="book-detail-author author-link"
+            onClick={() => setAuthorModalOpen(true)}
+            aria-haspopup="dialog"
+        >
+          {book.author}
+          <span aria-hidden="true"> ↗</span>
+        </button>
 
         <dl className="book-detail-dates">
           <dt>작성일</dt>
@@ -124,6 +136,13 @@ function BookDetailPage({ onBookDeleted }) {
           ← 목록으로
         </Link>
       </div>
+      {/* 저자별 작품 목록 모달 */}
+      <AuthorBooksModal
+          open={authorModalOpen}
+          onClose={() => setAuthorModalOpen(false)}
+          author={book.author}
+          currentBookId={book.id}
+      />
     </article>
   );
 }
