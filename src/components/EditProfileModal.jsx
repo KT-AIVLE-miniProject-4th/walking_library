@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { updateMe } from '../api/members.js';
 import { GENDERS } from '../constants/genders.js';
+import ProfilePhotoPicker from './ProfilePhotoPicker.jsx';
+import { PEN_NAME_MAX, usePenNameCheck, validatePenName } from '../hooks/usePenNameCheck.js';
 import './EditProfileModal.css';
 
 // "내 정보 수정" 모달 (마이페이지에서 사용)
@@ -11,6 +13,8 @@ function EditProfileModal({ open, onClose }) {
   const { me, setMe } = useAuth();
   const dialogRef = useRef(null);
   const [form, setForm] = useState({ username: '', birthyear: '', gender: '' });
+  const [photo, setPhoto] = useState(null); // 프로필 사진 (없으면 필명 첫 글자)
+  const [pickerKey, setPickerKey] = useState(0); // 열 때마다 사진 고르기를 새로 만듦 (올렸던 사진 초기화)
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false); // 저장 전 "이렇게 저장할까요?" 단계
@@ -26,12 +30,18 @@ function EditProfileModal({ open, onClose }) {
         birthyear: me?.birthyear ?? '',
         gender: me?.gender ?? '',
       });
+      setPhoto(me?.profileImageUrl ?? null);
+      setPickerKey((k) => k + 1);
       setMessage('');
       setConfirming(false);
       dialog.showModal();
     }
     if (!open && dialog.open) dialog.close();
   }, [open, me]);
+
+  // 필명 중복 검사 (내 지금 필명 그대로면 검사 안 함)
+  const check = usePenNameCheck(form.username, me?.username);
+  const nameBlocked = check.status === 'checking' || check.status === 'taken';
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -46,8 +56,13 @@ function EditProfileModal({ open, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.username.trim()) {
-      setMessage('닉네임을 입력해 주세요.');
+    const nameError = validatePenName(form.username);
+    if (nameError) {
+      setMessage(nameError);
+      return;
+    }
+    if (nameBlocked) {
+      setMessage(check.status === 'taken' ? check.message : '필명을 확인하는 중이에요.');
       return;
     }
     // 첫 번째 "저장" 클릭: 모달 안에서 확인 단계로 전환 (window.confirm 대신)
@@ -62,6 +77,7 @@ function EditProfileModal({ open, onClose }) {
       const patch = { username: form.username.trim() };
       if (form.birthyear !== '') patch.birthyear = Number(form.birthyear);
       if (form.gender !== '') patch.gender = form.gender;
+      if (photo !== (me?.profileImageUrl ?? null)) patch.profileImageUrl = photo; // 바뀐 경우만
       const updated = await updateMe(patch);
       setMe(updated); // 헤더 이름·프로필 카드도 바로 바뀜
       onClose(); // 저장하면 모달 닫기 (카드가 바로 바뀌므로 완료 문구는 따로 안 띄움)
@@ -85,9 +101,28 @@ function EditProfileModal({ open, onClose }) {
         <h2 id="profile-modal-title" className="profile-modal-title">
           내 정보 수정
         </h2>
+        <ProfilePhotoPicker
+          key={pickerKey}
+          value={photo}
+          onChange={(value) => {
+            setPhoto(value);
+            setConfirming(false); // 사진을 다시 고르면 확인 단계 취소
+          }}
+          googleImageUrl={me?.googleImageUrl}
+          name={form.username || me?.username}
+        />
         <label className="profile-modal-field">
-          닉네임
-          <input name="username" value={form.username} onChange={handleChange} maxLength={20} />
+          필명
+          <input name="username" value={form.username} onChange={handleChange} maxLength={PEN_NAME_MAX} />
+          {/* 중복 확인 결과, 없으면 기본 안내 */}
+          <span
+            className={`profile-modal-hint${check.status === 'taken' ? ' profile-modal-hint-error' : ''}`}
+            aria-live="polite"
+          >
+            {check.status === 'taken' || check.status === 'checking' || (check.status === 'available' && check.message)
+              ? check.message
+              : '필명을 바꾸면 내가 쓴 모든 책의 저자 이름도 함께 바뀌어요.'}
+          </span>
         </label>
         <label className="profile-modal-field">
           출생연도
@@ -122,7 +157,7 @@ function EditProfileModal({ open, onClose }) {
             <button type="button" className="btn" onClick={onClose}>
               취소
             </button>
-            {/* 오류 메시지 (닉네임 비었음, 서버 오류) */}
+            {/* 오류 메시지 (필명 형식·중복, 서버 오류) */}
             {message && <span className="mypage-message">{message}</span>}
           </div>
         )}

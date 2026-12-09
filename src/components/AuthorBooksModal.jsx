@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { getBooks } from '../api/books.js';
 import './AuthorBooksModal.css';
 
-function AuthorBooksModal({ open, onClose, author, currentBookId }) {
+// memberId: 저자 회원 id (있으면 이걸로 묶음 → 같은 필명·다른 사람이 섞이지 않음)
+function AuthorBooksModal({ open, onClose, author, memberId, currentBookId }) {
     const dialogRef = useRef(null);
     const navigate = useNavigate();
 
@@ -36,7 +37,10 @@ function AuthorBooksModal({ open, onClose, author, currentBookId }) {
                 if (cancelled) return;
 
                 const filteredBooks = books
-                    .filter((book) => book.author === author)
+                    // 회원과 연결된 책이면 같은 회원(id)의 책만, 옛날 책(회원 없음)은 저자 이름으로
+                    .filter((book) =>
+                        memberId != null ? book.member?.id === memberId : book.author === author
+                    )
                     .sort((a, b) =>
                         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
                     );
@@ -53,7 +57,7 @@ function AuthorBooksModal({ open, onClose, author, currentBookId }) {
         return () => {
             cancelled = true;
         };
-    }, [open, author]);
+    }, [open, author, memberId]);
 
     // 모달 바깥 클릭 시 닫기
     const handleDialogClick = (e) => {

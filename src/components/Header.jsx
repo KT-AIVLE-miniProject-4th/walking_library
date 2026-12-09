@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { GOOGLE_LOGIN_URL } from '../api/auth.js';
 import logoIcon from '../assets/책임 아이콘.png';
+import Avatar from './Avatar.jsx';
 import './Header.css';
 
 function Header() {
@@ -72,8 +73,12 @@ function Header() {
           )}
           {/* 로그아웃 버튼은 마이페이지 하단으로 옮김 */}
           {!loading && me && (
-            <NavLink to="/mypage" className="header-link" data-text={`${me.username} 님`}>
-              {me.username} 님
+            // 프로필 사진 + 필명 (필명은 프로필 만들기 전이면 '회원')
+            <NavLink to="/mypage" className="header-profile">
+              <Avatar src={me.profileImageUrl} name={me.username || '회원'} size="sm" />
+              <span className="header-link" data-text={`${me.username || '회원'} 님`}>
+                {me.username || '회원'} 님
+              </span>
             </NavLink>
           )}
         </nav>

@@ -141,6 +141,7 @@ function BookDetailPage({ onBookDeleted }) {
           open={authorModalOpen}
           onClose={() => setAuthorModalOpen(false)}
           author={book.author}
+          memberId={book.member?.id}
           currentBookId={book.id}
       />
     </article>
