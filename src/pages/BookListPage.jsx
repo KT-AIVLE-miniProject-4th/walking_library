@@ -3,12 +3,13 @@ import BookCard from '../components/BookCard.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import GenreFilter from '../components/GenreFilter.jsx';
 import SortToggle from '../components/SortToggle.jsx';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { normalizeForSearch } from '../utils/searchKorean.js';
 import { getPopularBooks } from '../api/books.js';
 import { getLikeCount } from '../api/likes.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import LoginRequiredModal from '../components/LoginRequiredModal.jsx';
+import HeroCarousel from '../components/HeroCarousel.jsx';
 import './BookListPage.css';
 
 
@@ -17,7 +18,10 @@ function BookListPage({ books, loading, error }) {
   const [genre, setGenre] = useState('');
   const location = useLocation();
   const [sort, setSort] = useState('latest'); // 'latest' 등록순 | 'likes' 인기순 | 'title' 가나다순
-  const [likeRank, setLikeRank] = useState(null); // 인기순 순위: Map(도서 id → 순위)
+  const [popularBooks, setPopularBooks] = useState([]); // 서버의 좋아요순 정렬 결과를 슬라이드·목록에서 공유
+  const likeRank = popularBooks.length
+    ? new Map(popularBooks.map((book, index) => [book.id, index]))
+    : null;
   const { me } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false); // 로그인 필요 팝업
   const [likeCounts, setLikeCounts] = useState({}); // 도서 id → 좋아요 수
@@ -48,14 +52,16 @@ function BookListPage({ books, loading, error }) {
     }
   };
 
-  // 인기순: 백엔드 GET /api/books?sort=likes 가 돌려준 순서를 순위로 저장
-  // (실패하면 순위 없이 등록순처럼 보이도록 조용히 무시)
+  // 좋아요순 결과는 홈에 진입할 때와 도서 목록 변경 시 갱신한다.
+  // 인기순 목록으로 변경할 때도 최신 순위를 다시 조회한다.
   useEffect(() => {
-    if (sort !== 'likes') return;
+    if (loading || error) return;
+    let cancelled = false;
     getPopularBooks()
-      .then((data) => setLikeRank(new Map(data.map((book, index) => [book.id, index]))))
-      .catch(() => setLikeRank(null));
-  }, [sort, books]);
+      .then((data) => { if (!cancelled) setPopularBooks(data); })
+      .catch(() => { if (!cancelled) setPopularBooks([]); });
+    return () => { cancelled = true; };
+  }, [books, loading, error, sort]);
 
   useEffect(() => {
     if (!loading && location.hash === '#book-list') {
@@ -91,22 +97,12 @@ function BookListPage({ books, loading, error }) {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-content">
-          <h1 className="hero-title">책임</h1>
-          <p className="hero-text">누구나 작가가 되어 글을 쓰고, 이야기에 어울리는 표지를 만드는 곳</p>
-          {/* 누구나 누를 수 있음. 비로그인이면 이동 대신 로그인 안내 팝업 */}
-          <Link to="/books/new" className="hero-create-btn" onClick={handleCreateClick}>
-            <span aria-hidden="true">✎</span>
-            나만의 이야기 쓰기
-            <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-        {/* 같은 페이지 안의 목록 위치로 이동하는 링크라서 Link가 아닌 a 태그 사용 */}
-        <a href="#book-list" className="hero-scroll">
-          도서 보기 ↓
-        </a>
-      </section>
+      <HeroCarousel
+        popularBooks={popularBooks}
+        likeCounts={likeCounts}
+        onCreateClick={handleCreateClick}
+        loginOpen={loginOpen}
+      />
 
       <section id="book-list" className="book-list">
         <div className="book-list-toolbar">
